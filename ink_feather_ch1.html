@@ -61,6 +61,8 @@
   .book-stage {
     perspective: 1800px;
     flex: 1;
+    min-height: 0;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -74,8 +76,8 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    max-width: 100%;
-    max-height: 100%;
+    width: 100%;
+    height: 100%;
     transition: transform 0.25s ease;
     position: relative;
   }
@@ -91,15 +93,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: min(calc(100dvh - 122px), 780px);
-    aspect-ratio: 3 / 4;
-    max-width: calc(100vw - 24px);
-    transform-style: preserve-3d;
+    flex-shrink: 0;
+    width: min(calc(100vw - 24px), calc((100dvh - 130px) * 0.75), 585px);
+    height: min(calc(100dvh - 130px), calc((100vw - 24px) * 1.3333), 780px);
   }
 
   .spread-mode .page-card {
-    height: min(calc(100dvh - 128px), 740px);
-    max-width: calc(48vw - 16px);
+    width: min(calc(48vw - 16px), calc((100dvh - 136px) * 0.75), 555px);
+    height: min(calc(100dvh - 136px), calc((48vw - 16px) * 1.3333), 740px);
   }
 
   .page-card img.comic-img {
@@ -173,14 +174,14 @@
     padding: 0;
   }
   body.fullbleed-mode .page-card {
-    height: 100dvh;
-    max-width: 100vw;
+    width: min(100vw, calc(100dvh * 0.75));
+    height: min(100dvh, calc(100vw * 1.3333));
     border-radius: 0;
     box-shadow: none;
   }
   body.fullbleed-mode .spread-mode .page-card {
-    height: 100dvh;
-    max-width: 50vw;
+    width: min(50vw, calc(100dvh * 0.75));
+    height: min(100dvh, calc(50vw * 1.3333));
   }
   #fullbleedBar {
     display: none;
@@ -772,23 +773,23 @@ function buildStampCard() {
     '融','意','歸','一'
   ];
   const card = document.createElement('div');
-  card.className = 'page-card xuan-paper p-4 sm:p-6 flex flex-col justify-between overflow-y-auto';
+  card.className = 'page-card xuan-paper p-2.5 sm:p-4 flex flex-col justify-between overflow-hidden';
   const gridHtml = chars.map((ch, idx) => {
     const unlocked = idx <= 3;
     return `
       <div class="aspect-square rounded border ${unlocked ? 'border-[#b82925] bg-[#b82925]/10 shadow-sm' : 'border-stone-800/20 bg-white/40'} flex flex-col items-center justify-center relative">
-        <span class="text-[9px] font-mono ${unlocked ? 'text-[#b82925]' : 'text-stone-400'} absolute top-0.5 left-1">${idx + 1}</span>
-        <span class="serif-title text-lg sm:text-xl font-black ${unlocked ? 'text-[#b82925]' : 'text-stone-400/50'}">${ch}</span>
+        <span class="text-[7px] sm:text-[8px] font-mono ${unlocked ? 'text-[#b82925]' : 'text-stone-400'} absolute top-0 left-0.5 leading-none">${idx + 1}</span>
+        <span class="serif-title text-sm sm:text-base font-black ${unlocked ? 'text-[#b82925]' : 'text-stone-400/50'}">${ch}</span>
       </div>
     `;
   }).join('');
 
   card.innerHTML = `
-    <div class="border-2 border-stone-800/80 p-3 sm:p-5 h-full flex flex-col justify-between">
-      <div class="flex items-start justify-between border-b-2 border-stone-800/20 pb-2">
+    <div class="border-2 border-stone-800/80 p-2.5 sm:p-3.5 h-full flex flex-col justify-between overflow-hidden">
+      <div class="flex items-center justify-between border-b border-stone-800/20 pb-1.5 shrink-0">
         <div>
-          <span class="text-[10px] tracking-[0.18em] text-[#b82925] font-bold uppercase">INK FEATHER SEAL COLLECTION</span>
-          <h2 class="serif-title text-lg sm:text-xl font-black text-stone-900">墨羽心法・廿四字集字印譜</h2>
+          <span class="text-[8px] sm:text-[9px] tracking-[0.14em] text-[#b82925] font-bold uppercase block leading-none">INK FEATHER SEAL COLLECTION</span>
+          <h2 class="serif-title text-sm sm:text-base font-black text-stone-900">墨羽心法・廿四字集字印譜</h2>
         </div>
         <div class="seal-stamp text-xs px-2 py-1 rounded-sm bg-[#f7f1e3]">已集<br>4 / 24</div>
       </div>
@@ -806,11 +807,11 @@ function buildStampCard() {
         </div>
       </div>
 
-      <div class="grid grid-cols-4 gap-1.5 sm:gap-2 my-1">
+      <div class="grid grid-cols-6 gap-1 sm:gap-1.5 my-auto">
         ${gridHtml}
       </div>
 
-      <div class="text-center pt-2 border-t border-stone-800/20 text-[11px] text-stone-600">
+      <div class="text-center pt-1.5 border-t border-stone-800/20 text-[9px] sm:text-[10px] text-stone-600 shrink-0 leading-snug">
         目標：集滿 24 話 24 字，寫成《墨羽心法廿四字真言》立軸！<br>
         <span class="serif-title font-bold text-[#b82925]">下一話預告：第 5 話《小篆圓轉盾》→ 集字【圓】</span>
       </div>
