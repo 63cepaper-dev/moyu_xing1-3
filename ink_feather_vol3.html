@@ -94,13 +94,13 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: min(calc(100vw - 24px), calc((100dvh - 130px) * 0.75), 585px);
-    height: min(calc(100dvh - 130px), calc((100vw - 24px) * 1.3333), 780px);
+    width: min(calc(100vw - 24px), calc((100dvh - 172px) * 0.75), 585px);
+    height: min(calc(100dvh - 172px), calc((100vw - 24px) * 1.3333), 780px);
   }
 
   .spread-mode .page-card {
-    width: min(calc(48vw - 16px), calc((100dvh - 136px) * 0.75), 555px);
-    height: min(calc(100dvh - 136px), calc((48vw - 16px) * 1.3333), 740px);
+    width: min(calc(48vw - 16px), calc((100dvh - 178px) * 0.75), 555px);
+    height: min(calc(100dvh - 178px), calc((48vw - 16px) * 1.3333), 740px);
   }
 
   .page-card img.comic-img {
@@ -193,49 +193,37 @@
   /* Drawer scroll */
   .toc-scroll::-webkit-scrollbar { width: 5px; }
   .toc-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 </style>
 </head>
 <body>
 
-  <!-- Top Bar -->
-  <header class="flex items-center justify-between px-3 sm:px-5 py-2.5 bg-black/50 backdrop-blur border-b border-white/10 z-30 shrink-0">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <span class="seal-stamp text-xs px-1.5 py-0.5 rounded-sm bg-[#f6f1e7]">墨羽</span>
-      <div class="truncate">
-        <h1 id="headerTitle" class="serif-title text-sm sm:text-base font-bold tracking-wide text-[#f6f1e7] truncate">
-          《墨羽行》第三輯（第 9–12 話）
-        </h1>
-        <p class="text-[11px] text-stone-400 hidden sm:block">作者：蔡倫AI ｜ 靈感來源：蔡漢璁老師</p>
-      </div>
-    </div>
+    <!-- Top Bar (Vol 6 Style) -->
+  <header class="px-3 sm:px-5 pt-2.5 pb-2 bg-black/60 backdrop-blur border-b border-white/10 z-30 shrink-0">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2.5">
+      <a href="index.html"
+        class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/20 text-stone-200 border border-white/15 transition shrink-0 whitespace-nowrap">
+        ← 返回書庫
+      </a>
 
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button id="btnMode" type="button" title="切換單頁或雙頁閱讀"
-        class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 text-stone-200 transition">
-        <span id="modeIcon">📖</span>
-        <span id="modeLabel">單頁模式</span>
-      </button>
+      <div class="min-w-0 flex-1 text-center px-1">
+        <h1 id="headerTitle" class="serif-title text-sm sm:text-base font-bold tracking-wide text-[#f6f1e7] truncate">
+          墨羽行 第三輯：行書飛白篇
+        </h1>
+        <p id="headerSubtitle" class="text-[11px] text-stone-400 truncate mt-0.5">載入中...</p>
+      </div>
 
       <button id="btnFullbleed" type="button" title="滿版沉浸閱讀 (F)"
-        class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 text-stone-200 transition">
-        🖥️ <span class="hidden sm:inline">滿版</span>
-      </button>
-
-      <button id="btnZoom" type="button" title="放大檢視"
-        class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 text-stone-200 transition">
-        🔍 <span class="hidden sm:inline">放大</span>
-      </button>
-
-      <button id="btnSound" type="button" title="開關翻頁音效"
-        class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 text-stone-200 transition">
-        🔊 <span class="hidden sm:inline" id="soundLabel">音效開</span>
-      </button>
-
-      <button id="btnToc" type="button"
-        class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[#b82925] hover:bg-[#9e211d] text-white transition">
-        📑 目錄
+        class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/20 text-stone-200 border border-white/15 transition shrink-0 whitespace-nowrap">
+        滿版 (F)
       </button>
     </div>
+
+    <nav id="chapterTabs" aria-label="話數快速切換"
+      class="max-w-5xl mx-auto flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pt-2 mt-2 border-t border-white/10">
+    </nav>
   </header>
 
   <!-- Main Book Stage -->
@@ -823,11 +811,11 @@ function render(animate = true) {
 
   const fbCounter = document.getElementById('fullbleedCounter');
   if (fbCounter) fbCounter.textContent = pageCounter.textContent;
-  const headerTitle = document.getElementById('headerTitle');
-  if (headerTitle) {
-    const ch = PAGES[currentIndex].chapter || '第 1 話：執筆與米字格';
-    headerTitle.textContent = `《墨羽行》${ch}`;
+  if (headerSubtitleEl) {
+    headerSubtitleEl.textContent = PAGES[currentIndex].label || PAGES[currentIndex].chapter || '';
   }
+  updateChapterTabsHighlight();
+  pageSlider.max = PAGES.length - 1;
   pageSlider.value = currentIndex;
   btnPrev.disabled = currentIndex === 0;
   btnNext.disabled = currentIndex === PAGES.length - 1;
@@ -895,20 +883,20 @@ pageSlider.addEventListener('input', (e) => {
   goTo(parseInt(e.target.value, 10));
 });
 
-btnMode.addEventListener('click', () => {
+if (btnMode) btnMode.addEventListener('click', () => {
   isSpread = !isSpread;
   modeLabel.textContent = isSpread ? '雙頁模式' : '單頁模式';
   modeIcon.textContent = isSpread ? '📖' : '📄';
   render(false);
 });
 
-btnSound.addEventListener('click', () => {
+if (btnSound) btnSound.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
   soundLabel.textContent = soundEnabled ? '音效開' : '靜音';
   btnSound.firstChild.textContent = soundEnabled ? '🔊 ' : '🔇 ';
 });
 
-document.getElementById('btnToc').addEventListener('click', () => {
+if (document.getElementById('btnToc')) document.getElementById('btnToc').addEventListener('click', () => {
   tocOverlay.classList.remove('hidden');
 });
 document.getElementById('btnCloseToc').addEventListener('click', () => {
@@ -918,7 +906,7 @@ tocOverlay.addEventListener('click', (e) => {
   if (e.target === tocOverlay) tocOverlay.classList.add('hidden');
 });
 
-document.getElementById('btnZoom').addEventListener('click', () => {
+if (document.getElementById('btnZoom')) document.getElementById('btnZoom').addEventListener('click', () => {
   zoomBody.innerHTML = '';
   const page = PAGES[currentIndex];
   zoomTitle.textContent = page.label;
@@ -988,6 +976,50 @@ bookStage.addEventListener('touchend', (e) => {
 
 window.addEventListener('resize', () => render(false));
 
+
+const CHAPTER_TABS = [{"label": "第9話 行", "start": 0}, {"label": "第10話 白", "start": 8}, {"label": "第11話 頓", "start": 15}, {"label": "第12話 奇", "start": 23}, {"label": "集字印譜", "start": 31}];
+const chapterTabsEl = document.getElementById('chapterTabs');
+const headerSubtitleEl = document.getElementById('headerSubtitle');
+
+function buildChapterTabs() {
+  if (!chapterTabsEl) return;
+  chapterTabsEl.innerHTML = '';
+  CHAPTER_TABS.forEach((tab, tabIdx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.tabIdx = tabIdx;
+    btn.textContent = tab.label;
+    btn.className = 'px-3 py-1 rounded-full text-xs font-medium border transition shrink-0 whitespace-nowrap';
+    btn.addEventListener('click', () => goTo(tab.start));
+    chapterTabsEl.appendChild(btn);
+  });
+}
+
+function updateChapterTabsHighlight() {
+  if (!chapterTabsEl) return;
+  let activeTabIdx = 0;
+  for (let i = 0; i < CHAPTER_TABS.length; i++) {
+    if (currentIndex >= CHAPTER_TABS[i].start) {
+      activeTabIdx = i;
+    }
+  }
+  Array.from(chapterTabsEl.children).forEach((btn, idx) => {
+    const active = idx === activeTabIdx;
+    btn.classList.toggle('bg-[#b82925]', active);
+    btn.classList.toggle('border-[#b82925]', active);
+    btn.classList.toggle('text-white', active);
+    btn.classList.toggle('shadow-sm', active);
+    btn.classList.toggle('bg-white/5', !active);
+    btn.classList.toggle('hover:bg-white/15', !active);
+    btn.classList.toggle('border-white/15', !active);
+    btn.classList.toggle('text-stone-300', !active);
+    if (active) {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }
+  });
+}
+
+buildChapterTabs();
 buildToc();
 render(false);
 </script>
